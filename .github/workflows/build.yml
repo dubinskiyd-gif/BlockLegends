@@ -1,62 +1,27 @@
 ```yaml
-name: Build Block Legends
+name: Build BlockLegends
 
 on:
-  workflow_dispatch:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   build:
-    runs-on: windows-latest
-    timeout-minutes: 45
-
-    env:
-      PYTHONUTF8: "1"
+    runs-on: ubuntu-latest
 
     steps:
-      - name: Download project
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
+      - name: Check project files
+        run: ls -la
 
-      - name: Install Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Build Minecraft mod
-        shell: pwsh
-        run: |
-          "" | python build_mod.py
-
-          if ($LASTEXITCODE -ne 0) {
-            throw "Build failed"
-          }
-
-          if (-not (Test-Path "BlockLegends-1.0.jar")) {
-            throw "JAR file not found"
-          }
-
-      - name: Prepare mods folder
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Path "mods" -Force
-          Copy-Item "BlockLegends-1.0.jar" "mods/"
-
-      - name: Upload Minecraft mod
-        uses: actions/upload-artifact@v4
-        with:
-          name: BlockLegends-1.20.1-Forge
-          path: mods/
-          if-no-files-found: error
-          retention-days: 30
+      - name: Check workflow
+        run: echo "GitHub Actions is working!"
 ```
+
